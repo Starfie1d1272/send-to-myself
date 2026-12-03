@@ -3,8 +3,8 @@
 # 因此同一镜像可在 amd64 / arm64（含多数 NAS）上原生运行。
 
 # ---------- build ----------
-FROM node:24.21.0-bookworm-slim AS build
-RUN corepack enable && apt-get update \
+FROM node:26.14.0-bookworm-slim AS build
+RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -14,14 +14,15 @@ COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
 COPY apps/web ./apps/web
 
-RUN pnpm install --frozen-lockfile --filter @sendtomyself/api... --filter @sendtomyself/web...
+RUN npm install --global --ignore-scripts "$(node -p 'require("./package.json").packageManager')" \
+  && pnpm install --frozen-lockfile --filter @sendtomyself/api... --filter @sendtomyself/web...
 ARG BUILD_REVISION
 ENV BUILD_REVISION=$BUILD_REVISION
 RUN pnpm --filter @sendtomyself/web build
 RUN pnpm --filter @sendtomyself/api deploy --prod --legacy /out/api
 
 # ---------- runtime ----------
-FROM node:24.21.0-bookworm-slim AS runtime
+FROM node:26.14.0-bookworm-slim AS runtime
 WORKDIR /app/apps/api
 ARG BUILD_REVISION
 ENV NODE_ENV=production BUILD_REVISION=$BUILD_REVISION

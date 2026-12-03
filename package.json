@@ -4,9 +4,9 @@
   "private": true,
   "description": "A self-hosted cross-platform inbox for sending text, links, images, files, and tasks to yourself.",
   "license": "MIT",
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": ">=24.21.0 <25 || >=26"
+    "node": "26.x"
   },
   "scripts": {
     "test": "pnpm --filter @sendtomyself/shared test && pnpm --filter @sendtomyself/api test && pnpm --filter @sendtomyself/web test && node --test scripts/cloud-sync.test.mjs && pnpm --filter send-to-myself-raycast test",
@@ -21,5 +21,12 @@
     "format:shell:check": "git ls-files -z -- '*.sh' | xargs -0 shfmt -d -i 2 -ci",
     "lint:shell": "git ls-files -z -- '*.sh' | xargs -0 shellcheck",
     "quality:audit": "pnpm --dir scripts/quality audit --audit-level high"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "download"
+    }
   }
 }
