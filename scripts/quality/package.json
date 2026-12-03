@@ -2,12 +2,22 @@
   "name": "@sendtomyself/quality-tools",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.25.1",
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "eslint": "10.14.0",
-    "globals": "17.14.0",
-    "prettier": "3.9.10",
-    "typescript-eslint": "8.72.1"
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.1",
+    "typescript-eslint": "8.74.0"
+  },
+  "engines": {
+    "node": "26.x"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "download"
+    }
   }
 }

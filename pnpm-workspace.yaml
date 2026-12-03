@@ -5,16 +5,15 @@ allowBuilds:
   argon2: true
   better-sqlite3: true
   esbuild: true
-minimumReleaseAgeExclude:
-  - nanoid@6.0.2
-  - vite@8.3.3
-onlyBuiltDependencies:
-  - argon2
-  - better-sqlite3
-  - esbuild
+minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+blockExoticSubdeps: true
+verifyDepsBeforeRun: error
 # drizzle-kit 的历史 esm-loader 间接使用旧 esbuild；升级修复开发服务器漏洞。
 overrides:
   "@esbuild-kit/core-utils>esbuild": ^0.25.12
   # Scoped compatibility-checked remediations; do not replace minimatch inside glob 11.
   "workbox-build@7.4.1>glob": ^14.0.2
-  "@oclif/core@4.14.0>minimatch": ^11.0.1
+  "workbox-build@7.4.1>@trickfilm400/rollup-plugin-off-main-thread": 4.0.0
