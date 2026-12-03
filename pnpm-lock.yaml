@@ -345,8 +345,8 @@ importers:
   packages/shared:
     dependencies:
       chrono-node:
-        specifier: 2.10.2
-        version: 2.10.2
+        specifier: 2.10.3
+        version: 2.10.3
       zod:
         specifier: ^4.6.6
         version: 4.6.7
@@ -2247,8 +2247,8 @@ packages:
   chardet@2.2.0:
     resolution: {integrity: sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==}
 
-  chrono-node@2.10.2:
-    resolution: {integrity: sha512-xBCwGGmodF2YVtzE7/8ewNDajbCg72jgZHyOXvhkuQiYhIQ1KbqyXJJJw2fLaQ603LL4oMVhOyjckEBve45S4w==}
+  chrono-node@2.10.3:
+    resolution: {integrity: sha512-MOfrzXgSMZTH4SZ5gyRKQCVwiCrCKY+uYkSJiWoRLXS88DA6WGJm8UjgS+VVEuUQeew/UUXaxrO+SeDn/WCisg==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   clean-stack@3.0.1:
@@ -5144,7 +5144,7 @@ snapshots:
 
   chardet@2.2.0: {}
 
-  chrono-node@2.10.2: {}
+  chrono-node@2.10.3: {}
 
   clean-stack@3.0.1:
     dependencies:
