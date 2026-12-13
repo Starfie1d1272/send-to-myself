@@ -3,7 +3,7 @@
 # 因此同一镜像可在 amd64 / arm64（含多数 NAS）上原生运行。
 
 # ---------- build ----------
-FROM node:26.14.0-bookworm-slim AS build
+FROM node:26.15.0-bookworm-slim AS build
 RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
@@ -22,7 +22,7 @@ RUN pnpm --filter @sendtomyself/web build
 RUN pnpm --filter @sendtomyself/api deploy --prod --legacy /out/api
 
 # ---------- runtime ----------
-FROM node:26.14.0-bookworm-slim AS runtime
+FROM node:26.15.0-bookworm-slim AS runtime
 WORKDIR /app/apps/api
 ARG BUILD_REVISION
 ENV NODE_ENV=production BUILD_REVISION=$BUILD_REVISION
