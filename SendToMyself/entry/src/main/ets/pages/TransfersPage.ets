@@ -1,7 +1,6 @@
 import { PAPER, CARD, CARD_HI, INK, INK_SOFT, ERROR, CARD_RADIUS } from '../common/Theme';
 import { common } from '@kit.AbilityKit';
 import { readConnection } from '../common/ConnectionSession';
-import { promptAction } from '@kit.ArkUI';
 import { requestHostReauthentication, requestHostConnectionSettings } from '../common/HostReauthentication';
 import { QueueRow, listQueue, processQueue, reconcileQueue, retryQueueItem, removeQueueItem, pauseQueueItem } from '../common/QueueService';
 import { DownloadRow, listDownloads, refreshDownloads, retryDownload, removeDownload,
@@ -17,7 +16,11 @@ struct TransfersPage {
   @State error: string = '';
   @State busyKey: string = '';
   @State expandedKey: string = '';
-  private context: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
+  private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+  private showToast(message: string): void {
+    try { this.getUIContext().getPromptAction().showToast({ message: message }); }
+    catch (_error) {}
+  }
   private timer: number = -1;
   private visible: boolean = false;
   private loading: boolean = false;
@@ -102,13 +105,13 @@ struct TransfersPage {
       Button('重新登录').backgroundColor(CARD_HI).fontColor(INK).fontSize(14).enabled(!this.busyKey).onClick(() => {
         this.getUIContext().getRouter().back();
         setTimeout(() => { requestHostReauthentication().catch(() => {
-          promptAction.showToast({ message: '无法打开重新登录，请在首页重试' });
+          this.showToast('无法打开重新登录，请在首页重试');
         }); }, 0);
       })
       Button('连接设置').backgroundColor(CARD_HI).fontColor(INK).fontSize(14).enabled(!this.busyKey).onClick(() => {
         this.getUIContext().getRouter().back();
         setTimeout(() => { requestHostConnectionSettings().catch(() => {
-          promptAction.showToast({ message: '无法打开连接设置，请在首页重试' });
+          this.showToast('无法打开连接设置，请在首页重试');
         }); }, 0);
       })
       }.width('100%').padding({ left: 16, right: 16, bottom: 8 })

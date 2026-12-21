@@ -71,8 +71,8 @@ struct SharePage {
     if (this.opening) return;
     this.opening = true;
     try {
-      const context = getContext(this) as common.UIExtensionContext;
-      await context.startAbility({ bundleName: 'com.sendtomyself.harmony', abilityName: 'EntryAbility' });
+      const context = this.getUIContext().getHostContext() as common.UIExtensionContext;
+      await context.startAbility({ bundleName: 'com.starfie1d.sendtomyself', abilityName: 'EntryAbility' });
       if (this.session) await this.session.terminateSelf();
     } catch (_error) {
       this.statusText = '暂时无法打开应用，请手动打开后查看传输任务';

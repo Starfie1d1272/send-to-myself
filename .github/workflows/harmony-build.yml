@@ -143,7 +143,7 @@ jobs:
               pack = json.loads(z.read('pack.info'))
               app = pack['summary']['app']
               modules = pack['summary']['modules']
-              if app['bundleName'] != 'com.sendtomyself.harmony' or len(modules) != 1:
+              if app['bundleName'] != 'com.starfie1d.sendtomyself' or len(modules) != 1:
                   raise SystemExit('unexpected HAP identity')
               api = modules[0]['apiVersion']
               if api['target'] != 26 or api['compatible'] != 22:

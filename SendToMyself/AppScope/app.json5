@@ -1,7 +1,7 @@
 {
   "app": {
-    "bundleName": "com.sendtomyself.harmony",
-    "vendor": "example",
+    "bundleName": "com.starfie1d.sendtomyself",
+    "vendor": "starfie1d",
     "versionCode": 1002005,
     "versionName": "1.2.2",
     "icon": "$media:layered_image",

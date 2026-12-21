@@ -5,12 +5,12 @@ import { checkTokenValid, loginAndMintToken, logoutCurrentConnection, clearSigne
 import { startNetMonitor, stopNetMonitor } from '../common/NetMonitor';
 import { processQueue, queueStatus } from '../common/QueueService';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { DOMAIN, TAG } from '../common/Constants';
+import { DOMAIN, TAG, PRIVACY_POLICY_URL } from '../common/Constants';
+import { hasPrivacyAgreed, setPrivacyAgreed } from '../common/PrivacyService';
 import { common } from '@kit.AbilityKit';
 import { picker } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { requestAttachmentAction } from '../common/NativeDownloads';
-import { promptAction } from '@kit.ArkUI';
 import { NativeBridge, bridgePermission } from '../common/NativeBridge';
 import { registerHostReauthentication, unregisterHostReauthentication, registerHostConnectionSettings, unregisterHostConnectionSettings } from '../common/HostReauthentication';
 
@@ -42,6 +42,9 @@ struct MainPage {
   @State webCookieBlocked: boolean = false;
   @State connectionSettings: boolean = false;
   @State cookieCleanupNeeded: boolean = false;
+  @State privacyDialog: boolean = false;
+  @State privacyOpening: boolean = false;
+  private privacyAgreed: boolean = false;
   private settingsOrigin: string = '';
   private settingsRevision: string = '';
   private cleanupOrigin: string = '';
@@ -54,13 +57,18 @@ struct MainPage {
   private authRevision: string = '';
   private pageRevision: number = Date.now();
   private useFreshEntry: boolean = false;
-  private context: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
+  private context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+  private showToast(message: string): void {
+    try { this.getUIContext().getPromptAction().showToast({ message: message }); }
+    catch (_error) {}
+  }
   private nativeBridge: NativeBridge = new NativeBridge(this.context, this.controller, async (id: string, action: string, source: ConnectionSession) => {
     await this.getUIContext().getRouter().pushUrl({ url: 'pages/TransfersPage', params: { downloadId: id, action: action, sourceOrigin: source.origin, sourceRevision: source.revision } });
   }, () => {
     this.getUIContext().showActionSheet({ title: '文件与连接', message: '', sheets: [
       { title: '传输任务', action: () => { this.getUIContext().getRouter().pushUrl({ url: 'pages/TransfersPage' }); } },
-      { title: '连接设置', action: () => { this.openConnectionSettings().catch(() => { promptAction.showToast({ message: '无法打开连接设置，请重试' }); }); } }
+      { title: '连接设置', action: () => { this.openConnectionSettings().catch(() => { this.showToast('无法打开连接设置，请重试'); }); } },
+      { title: '隐私政策', action: () => { this.openPrivacyPolicy(); } }
     ] });
   }, (source: ConnectionSession) => this.beginReauthenticate(source), (source: ConnectionSession) => this.logoutConnection(source));
 
@@ -167,6 +175,42 @@ struct MainPage {
   async aboutToAppear(): Promise<void> {
     registerHostReauthentication(this.hostReauthentication);
     registerHostConnectionSettings(this.hostConnectionSettings);
+    const agreed = await hasPrivacyAgreed(this.context);
+    this.privacyAgreed = agreed;
+    if (!agreed) {
+      this.privacyDialog = true;
+      return;
+    }
+    await this.initialize();
+  }
+
+  private async acceptPrivacy(): Promise<void> {
+    if (this.privacyOpening) return;
+    this.privacyOpening = true;
+    try {
+      await setPrivacyAgreed(this.context);
+    } catch (_error) {
+      this.privacyOpening = false;
+      this.showToast('无法保存隐私授权，请重试');
+      return;
+    }
+    this.privacyAgreed = true;
+    this.privacyDialog = false;
+    this.privacyOpening = false;
+    await this.initialize();
+  }
+
+  private declinePrivacy(): void {
+    this.context.terminateSelf().catch(() => {});
+  }
+
+  private openPrivacyPolicy(): void {
+    this.context.openLink(PRIVACY_POLICY_URL).catch(() => {
+      this.showToast('无法打开隐私政策，请稍后重试');
+    });
+  }
+
+  private async initialize(): Promise<void> {
     try {
       const connection = await readConnection(this.context);
       if (connection) { this.serverUrl = connection.origin; this.activeOrigin = connection.origin; }
@@ -201,6 +245,7 @@ struct MainPage {
     if (this.appForeground && this.phase === 'web') this.notifyTransferUpdate();
   }
   onPageShow(): void {
+    if (!this.privacyAgreed) return;
     this.retryQueue();
     this.notifyTransferUpdate();
   }
@@ -237,9 +282,13 @@ struct MainPage {
     if (this.authOverlay) { if (!this.authSubmitting) this.cancelReauthenticate(); return true; }
     if (this.connectionSettings) { if (!this.busy) this.cancelConnectionSettings(); return true; }
     if (this.signedOut || this.busy) return true;
-    if (this.phase === 'web' && this.controller.accessBackward()) {
-      this.controller.backward();
-      return true;
+    if (this.phase === 'web') {
+      try {
+        if (this.controller.accessBackward()) {
+          this.controller.backward();
+          return true;
+        }
+      } catch (_error) {}
     }
     return false;
   }
@@ -360,7 +409,7 @@ struct MainPage {
                 try {
                   this.controller.registerJavaScriptProxy(this.nativeBridge, 'stmNative', [],
                     ['shareAttachment', 'saveAttachment', 'openTools', 'openTransfers', 'reauthenticate', 'logout'], bridgePermission(this.activeOrigin));
-                } catch (_error) { promptAction.showToast({ message: '原生分享入口暂不可用，请重新打开应用' }); }
+                } catch (_error) { this.showToast('原生分享入口暂不可用，请重新打开应用'); }
               })
               .onShowFileSelector((event): boolean => {
                 if (!event) return false;
@@ -433,7 +482,7 @@ struct MainPage {
                     await assertCurrentConnection(this.context, connection);
                     if (this.activeOrigin !== pageOrigin || new url.URL(this.controller.getUrl()).origin !== pageOrigin || AppStorage.get<boolean>('appForeground') === false) throw new Error('CONNECTION_CHANGED');
                     await this.getUIContext().getRouter().pushUrl({ url: 'pages/TransfersPage', params: { downloadId: id, action: 'save', sourceOrigin: connection.origin, sourceRevision: connection.revision } });
-                  }).catch(() => { promptAction.showToast({ message: '无法准备附件，请检查连接或升级核心' }); });
+                  }).catch(() => { this.showToast('无法准备附件，请检查连接或升级核心'); });
                 } });
                 this.getUIContext().showActionSheet({
                   title: '图片',
@@ -532,6 +581,7 @@ struct MainPage {
         }.padding(24).backgroundColor(C_CARD).width('90%')
         }.width('100%').height('100%').backgroundColor('#88000000')
       }
+      if (this.privacyDialog) { this.PrivacyDialogView() }
       if (this.pendingCount > 0 && this.phase === 'web' && !this.signedOut && !this.connectionSettings && !this.authOverlay) {
         Column() {
           Text(this.queueError || '待发送内容已保存在本机')
@@ -547,6 +597,57 @@ struct MainPage {
     .width('100%')
     .height('100%')
     .backgroundColor(C_PAPER)
+  }
+
+  @Builder
+  PrivacyDialogView() {
+    Stack() {
+      Column({ space: 14 }) {
+        Text('隐私政策')
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C_INK)
+        Text('欢迎使用「发给自己」。本应用为自托管客户端，内容仅与你指定的私有服务器同步。经你同意后，应用将访问网络并在本机加密保存服务器地址与设备令牌。请阅读并同意隐私政策后继续使用。')
+          .fontSize(14)
+          .fontColor(C_INK_SOFT)
+          .lineHeight(21)
+          .textAlign(TextAlign.Start)
+          .width('100%')
+        Text('查看隐私政策')
+          .fontSize(14)
+          .fontColor(C_ACCENT)
+          .decoration({ type: TextDecorationType.Underline, color: C_ACCENT })
+          .onClick(() => { this.openPrivacyPolicy(); })
+        Button(this.privacyOpening ? '处理中…' : '同意并继续')
+          .width('100%')
+          .height(46)
+          .type(ButtonType.Capsule)
+          .backgroundColor(C_ACCENT)
+          .fontColor(Color.White)
+          .fontWeight(FontWeight.Medium)
+          .enabled(!this.privacyOpening)
+          .onClick(() => { this.acceptPrivacy(); })
+        Button('不同意并退出')
+          .width('100%')
+          .height(44)
+          .type(ButtonType.Capsule)
+          .backgroundColor(CARD_HI)
+          .fontColor(C_INK_SOFT)
+          .enabled(!this.privacyOpening)
+          .onClick(() => { this.declinePrivacy(); })
+      }
+      .width('86%')
+      .padding(24)
+      .backgroundColor(C_CARD)
+      .borderRadius(16)
+      .borderWidth(1)
+      .borderColor(C_LINE)
+      .shadow({ radius: 22, color: '#22442d14', offsetX: 0, offsetY: 6 })
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('#88000000')
+    .alignContent(Alignment.Center)
   }
 
   @Builder
@@ -650,6 +751,13 @@ struct MainPage {
             Button('重试清理网页会话').backgroundColor(CARD_HI).fontColor(C_INK).width('100%').enabled(!this.busy).onClick(() => { this.retryCookieCleanup(); })
           }
         }
+
+        Text('隐私政策')
+          .fontSize(13)
+          .fontColor(C_INK_FAINT)
+          .decoration({ type: TextDecorationType.Underline, color: C_INK_FAINT })
+          .margin({ top: 18 })
+          .onClick(() => { this.openPrivacyPolicy(); })
 
         if (this.hasToken && !this.connectionSettings) {
           if (this.webCookieBlocked) {
