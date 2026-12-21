@@ -5,7 +5,7 @@ import { checkTokenValid, loginAndMintToken, logoutCurrentConnection, clearSigne
 import { startNetMonitor, stopNetMonitor } from '../common/NetMonitor';
 import { processQueue, queueStatus } from '../common/QueueService';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { DOMAIN, TAG, PRIVACY_POLICY_URL } from '../common/Constants';
+import { DOMAIN, TAG, PRIVACY_POLICY_URL, DEPLOY_GUIDE_URL } from '../common/Constants';
 import { hasPrivacyAgreed, setPrivacyAgreed } from '../common/PrivacyService';
 import { common } from '@kit.AbilityKit';
 import { picker } from '@kit.CoreFileKit';
@@ -207,6 +207,12 @@ struct MainPage {
   private openPrivacyPolicy(): void {
     this.context.openLink(PRIVACY_POLICY_URL).catch(() => {
       this.showToast('无法打开隐私政策，请稍后重试');
+    });
+  }
+
+  private openDeployGuide(): void {
+    this.context.openLink(DEPLOY_GUIDE_URL).catch(() => {
+      this.showToast('无法打开部署指引，请稍后重试');
     });
   }
 
@@ -752,12 +758,19 @@ struct MainPage {
           }
         }
 
-        Text('隐私政策')
-          .fontSize(13)
-          .fontColor(C_INK_FAINT)
-          .decoration({ type: TextDecorationType.Underline, color: C_INK_FAINT })
-          .margin({ top: 18 })
-          .onClick(() => { this.openPrivacyPolicy(); })
+        Row({ space: 20 }) {
+          Text('隐私政策')
+            .fontSize(13)
+            .fontColor(C_INK_FAINT)
+            .decoration({ type: TextDecorationType.Underline, color: C_INK_FAINT })
+            .onClick(() => { this.openPrivacyPolicy(); })
+          Text('部署指引')
+            .fontSize(13)
+            .fontColor(C_INK_FAINT)
+            .decoration({ type: TextDecorationType.Underline, color: C_INK_FAINT })
+            .onClick(() => { this.openDeployGuide(); })
+        }
+        .margin({ top: 18 })
 
         if (this.hasToken && !this.connectionSettings) {
           if (this.webCookieBlocked) {
