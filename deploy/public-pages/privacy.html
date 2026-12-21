@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>隐私政策 · 发给自己 (SendToMyself)</title>
+    <style>
+      :root {
+        --bg: #f8f6f2;
+        --card: #ffffff;
+        --ink: #1f1d1a;
+        --ink-soft: #5c564e;
+        --line: #e6dfd5;
+        --accent: #b85d19;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161513;
+          --card: #201e1b;
+          --ink: #f2ede6;
+          --ink-soft: #b2aaa0;
+          --line: #332f29;
+          --accent: #e08a47;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", sans-serif;
+        line-height: 1.7;
+        font-size: 15px;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 28px 24px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        line-height: 1.3;
+      }
+      .meta {
+        margin: 0 0 24px;
+        color: var(--ink-soft);
+        font-size: 13px;
+      }
+      h2 {
+        margin: 26px 0 10px;
+        font-size: 17px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      p {
+        margin: 0 0 12px;
+        color: var(--ink);
+      }
+      ul {
+        margin: 0 0 12px;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .callout {
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        margin-bottom: 16px;
+        font-size: 14px;
+        color: var(--ink-soft);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0 14px;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        background: var(--bg);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>「发给自己」隐私政策</h1>
+      <p class="meta">
+        应用名称：发给自己（SendToMyself） · 软件包名：<code>com.starfie1d.sendtomyself</code
+        ><br />生效日期：2026 年 12 月 22 日 · 最近更新：2026 年 12 月 22 日
+      </p>
+
+      <div class="callout">
+        核心说明：「发给自己」是一款<strong>开源、自托管</strong>的跨设备信息流客户端。开发者不运营用于存储用户内容的中心化服务器，也不会收集、上传、出售或共享你的个人文字、链接、图片、文件及待办数据。
+      </div>
+
+      <h2>1. 我们如何处理你的信息</h2>
+      <p>
+        当你使用「发给自己」连接你自行部署（或你明确信任并填写）的私有服务器时，应用仅在实现核心传输与同步功能所必需的最小范围内处理以下数据：
+      </p>
+      <ul>
+        <li>
+          <strong>服务器连接信息</strong
+          >：你主动输入的服务器地址（Origin）以及由你的私有服务端签发的设备认证令牌（Device
+          Token），使用系统关键资产存储（Asset
+          Store）加密保存在你的本机设备中，用于保持登录态与认证请求。
+        </li>
+        <li>
+          <strong>用户发送与下载的内容</strong
+          >：你通过应用内输入框或系统分享面板发送的文字、链接、图片及文件，仅直接传输至你指定的服务器地址。为支持断网重发与后台传输，待发送内容及下载的附件副本会暂存于本机应用沙箱目录中，发送成功后自动清理待发副本；下载副本可由你随时在「传输任务」中移除。
+        </li>
+        <li>
+          <strong>应用本地偏好设置</strong>：仅在本地 Preferences
+          中保存你是否已同意本隐私政策的状态及本地传输队列元数据，不会上传至开发者。
+        </li>
+      </ul>
+
+      <h2>2. 系统权限申请说明</h2>
+      <p>
+        本应用严格遵循最小必要原则，仅声明以下基础网络权限，不申请通讯录、位置、相机、麦克风、电话状态或全盘存储权限：
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>权限名称</th>
+            <th>使用场景与目的</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ohos.permission.INTERNET</code></td>
+            <td>
+              在获得你同意并填写服务器地址后，与你指定的私有服务器通信，完成登录验证、信息流加载以及附件上传/下载。
+            </td>
+          </tr>
+          <tr>
+            <td><code>ohos.permission.GET_NETWORK_INFO</code></td>
+            <td>
+              监听本机网络连接恢复事件，以便在网络恢复时自动重试离线待发送队列，避免重复发送或内容丢失。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        当你选择发送图片或文件、或将附件保存到本机时，应用调用系统原生相册选择器（PhotoViewPicker）、系统文件选择器（DocumentViewPicker）及系统分享框架（Share
+        Kit），仅在你明确选取后访问你选中的单个或多个文件，不扫描设备其他文件。
+      </p>
+
+      <h2>3. 第三方 SDK 与数据共享</h2>
+      <ul>
+        <li>本应用<strong>未集成任何第三方商业统计、行为分析、广告或推送 SDK</strong>。</li>
+        <li>本应用不会向开发者或任何第三方共享、转让或公开披露你的个人信息。</li>
+        <li>
+          由于本应用为自托管客户端，你填写并连接的私有服务器由你自行运维和管理，请确保你连接的是可信服务端并妥善配置
+          HTTPS 加密与访问口令。
+        </li>
+      </ul>
+
+      <h2>4. 你的权利（查询、删除与撤回同意）</h2>
+      <ul>
+        <li>
+          <strong>退出登录与清除凭据</strong>：你可以随时在应用内「文件与连接 →
+          连接设置」或连接页点击「退出当前连接」，清除本机保存的设备令牌与网页会话；也可以在你自建服务端的「设置
+          → 已授权设备」中随时吊销对应设备令牌。
+        </li>
+        <li>
+          <strong>清理本机传输副本</strong
+          >：你可以在应用内「传输任务」页面逐条取消待发送项或移除已下载的本机副本。
+        </li>
+        <li>
+          <strong>撤回同意与彻底清除数据</strong
+          >：你可以通过系统设置清除应用数据或直接卸载本应用，本机保存的所有凭据、缓存与偏好设置将被系统彻底删除。
+        </li>
+      </ul>
+
+      <h2>5. 未成年人保护</h2>
+      <p>
+        本应用为面向普通用户与自托管设备持有者的通用效率工具，不专门面向未成年人提供服务，也不收集未成年人的个人信息。
+      </p>
+
+      <h2>6. 隐私政策的更新与联系我们</h2>
+      <p>
+        如果本应用的功能或隐私政策发生变更，我们将在本页面更新生效日期；涉及实质性变更时会在应用内重新提示你确认。
+      </p>
+      <p>如对本隐私政策或数据安全有任何疑问、建议或反馈，请通过以下方式联系开发者：</p>
+      <ul>
+        <li>开发者联系邮箱：<a href="mailto:duxinyu475@gmail.com">duxinyu475@gmail.com</a></li>
+        <li>
+          开源项目主页：<a
+            href="https://github.com/Starfie1d1272/send-to-myself"
+            target="_blank"
+            rel="noopener noreferrer"
+            >https://github.com/Starfie1d1272/send-to-myself</a
+          >
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>

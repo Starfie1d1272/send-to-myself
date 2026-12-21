@@ -1,5 +1,11 @@
 # Changelog
 
+## [harmony-1.3.0] - 2026-12-22
+
+- 应用包名变更至 `com.starfie1d.sendtomyself`，厂商信息同步为 `starfie1d`，应用名称更新为「发给自己」。
+- 新增首次启动隐私协议同意弹窗，同意前不初始化 ArkWeb 与网络请求，拒绝则退出应用；登录页与连接菜单新增隐私政策、部署指引入口。
+- 清理废弃 HarmonyOS API（`getContext`、`promptAction.showToast`），并为返回键处理补充异常保护。
+
 ## HarmonyOS 1.1.1 RC · 2026-11-01
 
 - 将原生发送和传输入口收进网页页头菜单，移除独立常驻按钮栏。
