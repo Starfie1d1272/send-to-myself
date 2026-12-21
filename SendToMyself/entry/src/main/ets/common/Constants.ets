@@ -6,3 +6,8 @@ export const ASSET_ALIAS_DEVICE_TOKEN = 'stm_device_token';
 
 export const PREFS_NAME_QUEUE = 'stm_offline_queue';
 export const PREFS_KEY_QUEUE = 'queue';
+
+export const PREFS_NAME_PRIVACY = 'stm_privacy';
+export const PREFS_KEY_PRIVACY_AGREED = 'privacy_agreed';
+
+export const PRIVACY_POLICY_URL = 'https://stm.starfie1d.top/privacy';
