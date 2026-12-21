@@ -79,10 +79,14 @@
         border-radius: 4px;
         background: var(--bg);
         border: 1px solid var(--line);
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       a {
         color: var(--accent);
         text-decoration: none;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       a:hover {
         text-decoration: underline;
@@ -98,6 +102,7 @@
       }
       table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         margin: 10px 0 14px;
         font-size: 14px;
@@ -108,10 +113,45 @@
         padding: 8px 10px;
         border: 1px solid var(--line);
         vertical-align: top;
+        overflow-wrap: anywhere;
       }
       th {
         background: var(--bg);
         font-weight: 600;
+      }
+      @media (max-width: 600px) {
+        body {
+          padding: 14px 12px 36px;
+        }
+        main {
+          padding: 20px 16px;
+          border-radius: 12px;
+        }
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+          width: 100%;
+        }
+        thead {
+          display: none;
+        }
+        tr {
+          border: 1px solid var(--line);
+          border-radius: 10px;
+          margin-bottom: 10px;
+          overflow: hidden;
+        }
+        td {
+          border: 0;
+          padding: 10px 12px;
+        }
+        td:first-child {
+          background: var(--bg);
+          border-bottom: 1px solid var(--line);
+          font-weight: 600;
+        }
       }
     </style>
   </head>
@@ -217,7 +257,7 @@
       </p>
       <p>如对本隐私政策或数据安全有任何疑问、建议或反馈，请通过以下方式联系开发者：</p>
       <ul>
-        <li>开发者联系邮箱：<a href="mailto:duxinyu475@gmail.com">duxinyu475@gmail.com</a></li>
+        <li>开发者联系邮箱：<a href="mailto:xinyu@starfie1d.top">xinyu@starfie1d.top</a></li>
         <li>
           开源项目主页：<a
             href="https://github.com/Starfie1d1272/send-to-myself"
