@@ -44,6 +44,7 @@ struct MainPage {
   @State cookieCleanupNeeded: boolean = false;
   @State privacyDialog: boolean = false;
   @State privacyOpening: boolean = false;
+  @State toolsSheet: boolean = false;
   private privacyAgreed: boolean = false;
   private settingsOrigin: string = '';
   private settingsRevision: string = '';
@@ -65,11 +66,7 @@ struct MainPage {
   private nativeBridge: NativeBridge = new NativeBridge(this.context, this.controller, async (id: string, action: string, source: ConnectionSession) => {
     await this.getUIContext().getRouter().pushUrl({ url: 'pages/TransfersPage', params: { downloadId: id, action: action, sourceOrigin: source.origin, sourceRevision: source.revision } });
   }, () => {
-    this.getUIContext().showActionSheet({ title: '文件与连接', message: '', sheets: [
-      { title: '传输任务', action: () => { this.getUIContext().getRouter().pushUrl({ url: 'pages/TransfersPage' }); } },
-      { title: '连接设置', action: () => { this.openConnectionSettings().catch(() => { this.showToast('无法打开连接设置，请重试'); }); } },
-      { title: '隐私政策', action: () => { this.openPrivacyPolicy(); } }
-    ] });
+    this.toolsSheet = true;
   }, (source: ConnectionSession) => this.beginReauthenticate(source), (source: ConnectionSession) => this.logoutConnection(source));
 
   private async openConnectionSettings(): Promise<void> {
@@ -285,6 +282,7 @@ struct MainPage {
   }
 
   onBackPress(): boolean {
+    if (this.toolsSheet) { this.toolsSheet = false; return true; }
     if (this.authOverlay) { if (!this.authSubmitting) this.cancelReauthenticate(); return true; }
     if (this.connectionSettings) { if (!this.busy) this.cancelConnectionSettings(); return true; }
     if (this.signedOut || this.busy) return true;
@@ -587,6 +585,7 @@ struct MainPage {
         }.padding(24).backgroundColor(C_CARD).width('90%')
         }.width('100%').height('100%').backgroundColor('#88000000')
       }
+      if (this.toolsSheet) { this.ToolsSheetView() }
       if (this.privacyDialog) { this.PrivacyDialogView() }
       if (this.pendingCount > 0 && this.phase === 'web' && !this.signedOut && !this.connectionSettings && !this.authOverlay) {
         Column() {
@@ -657,6 +656,86 @@ struct MainPage {
   }
 
   @Builder
+  ToolsSheetView() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor('#66000000')
+        .onClick(() => { this.toolsSheet = false; })
+      Column({ space: 10 }) {
+        Text('文件与连接')
+          .fontSize(17)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(C_INK)
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .margin({ bottom: 4 })
+        Column() {
+          Button('传输任务')
+            .width('100%')
+            .height(48)
+            .type(ButtonType.Normal)
+            .backgroundColor(CARD_HI)
+            .fontColor(C_INK)
+            .fontSize(15)
+            .onClick(() => {
+              this.toolsSheet = false;
+              this.getUIContext().getRouter().pushUrl({ url: 'pages/TransfersPage' });
+            })
+          Divider().color(C_LINE).strokeWidth(0.5)
+          Button('连接设置')
+            .width('100%')
+            .height(48)
+            .type(ButtonType.Normal)
+            .backgroundColor(CARD_HI)
+            .fontColor(C_INK)
+            .fontSize(15)
+            .onClick(() => {
+              this.toolsSheet = false;
+              this.openConnectionSettings().catch(() => { this.showToast('无法打开连接设置，请重试'); });
+            })
+          Divider().color(C_LINE).strokeWidth(0.5)
+          Button('隐私政策')
+            .width('100%')
+            .height(48)
+            .type(ButtonType.Normal)
+            .backgroundColor(CARD_HI)
+            .fontColor(C_INK)
+            .fontSize(15)
+            .onClick(() => {
+              this.toolsSheet = false;
+              this.openPrivacyPolicy();
+            })
+        }
+        .width('100%')
+        .borderRadius(12)
+        .borderWidth(1)
+        .borderColor(C_LINE)
+        .clip(true)
+        Button('取消')
+          .width('100%')
+          .height(46)
+          .type(ButtonType.Capsule)
+          .backgroundColor(CARD_HI)
+          .fontColor(C_INK_SOFT)
+          .fontSize(15)
+          .borderWidth(1)
+          .borderColor(C_LINE)
+          .onClick(() => { this.toolsSheet = false; })
+      }
+      .width('100%')
+      .padding({ left: 20, right: 20, top: 18, bottom: 28 })
+      .backgroundColor(C_CARD)
+      .borderRadius({ topLeft: 20, topRight: 20 })
+      .borderWidth({ top: 1 })
+      .borderColor(C_LINE)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
   SplashView() {
     Column() {
       Text('发给自己')
@@ -688,8 +767,9 @@ struct MainPage {
           .fontColor(C_INK_FAINT)
           .margin({ top: 8, bottom: 28 })
 
-        TextInput({ placeholder: '服务器地址（如 http://192.168.1.2:8787）', text: this.serverUrl })
+        TextInput({ placeholder: '服务器地址（域名或 IP）', text: this.serverUrl })
           .type(InputType.Normal)
+          .placeholderFont({ size: 14 })
           .enabled(!this.busy)
           .width('100%')
           .height(48)

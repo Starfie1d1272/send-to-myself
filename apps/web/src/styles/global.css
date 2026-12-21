@@ -1775,10 +1775,17 @@ body {
   .attach-btn,
   .icon-btn,
   .tray__x,
-  .check,
   .app-menu__trigger {
     min-width: 44px;
     min-height: 44px;
+  }
+  .check {
+    position: relative;
+  }
+  .check::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
   }
   .send,
   .chip,

@@ -91,14 +91,20 @@
         padding: 1px 5px;
         border-radius: 4px;
         background: var(--code-bg);
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       pre code {
         padding: 0;
         background: transparent;
+        overflow-wrap: normal;
+        word-break: normal;
       }
       a {
         color: var(--accent);
         text-decoration: none;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       a:hover {
         text-decoration: underline;
@@ -111,6 +117,15 @@
         margin-bottom: 16px;
         font-size: 14px;
         color: var(--ink-soft);
+      }
+      @media (max-width: 600px) {
+        body {
+          padding: 14px 12px 36px;
+        }
+        main {
+          padding: 20px 16px;
+          border-radius: 12px;
+        }
       }
     </style>
   </head>
