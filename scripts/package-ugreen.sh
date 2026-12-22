@@ -3,7 +3,7 @@ set -euo pipefail
 usage() {
   cat <<'HELP'
 Usage: scripts/package-ugreen.sh --version X.Y.Z --build 1..9999 [--arch amd64|arm64|all] --output DIR
-Example: scripts/package-ugreen.sh --version 1.0.2 --build 1 --arch all --output ./ugreen-output
+Example: scripts/package-ugreen.sh --version 1.1.3 --build 1 --arch all --output ./ugreen-output
 Requires Linux, Docker, ugcli, gh, Python 3 and a published core release and matching GHCR image.
 The output directory must be empty. No upload or NAS installation is performed.
 HELP
@@ -47,10 +47,16 @@ trap 'rm -rf "$work"' EXIT
 cp -R "$repo/deploy/ugreen/project.yaml" "$repo/deploy/ugreen/rootfs_common" "$work/"
 image="ghcr.io/starfie1d1272/send-to-myself:$version"
 python3 - "$work" "$version" <<'PY'
-import pathlib, sys
+import pathlib, re, sys
 p = pathlib.Path(sys.argv[1]); v = sys.argv[2]
-for name, old, new in [('project.yaml', 'version: "1.0.2"', f'version: "{v}"'), ('rootfs_common/docker-compose.yaml', 'send-to-myself:1.0.2', f'send-to-myself:{v}')]:
-    f = p / name; s = f.read_text(); assert s.count(old) == 1; f.write_text(s.replace(old, new))
+for name, pattern, repl in [
+    ('project.yaml', r'(?m)^version: "[0-9]+\.[0-9]+\.[0-9]+"$', f'version: "{v}"'),
+    ('rootfs_common/docker-compose.yaml', r'send-to-myself:[0-9]+\.[0-9]+\.[0-9]+', f'send-to-myself:{v}'),
+]:
+    f = p / name
+    s, n = re.subn(pattern, repl, f.read_text())
+    assert n == 1, f'Expected 1 match in {name}, got {n}'
+    f.write_text(s)
 PY
 arches=("$arch")
 [[ $arch == all ]] && arches=(amd64 arm64)
