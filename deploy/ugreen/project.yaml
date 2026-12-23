@@ -1,7 +1,7 @@
 spec_version: "2.1"
 app_id: com.starfie1d.sendtomyself
 # Template default is the last published core release; the pack script replaces it.
-version: "1.0.2"
+version: "1.1.3"
 support_arch: [amd64, arm64]
 product_series: [nasync]
 supports: [pc, app]
@@ -14,7 +14,7 @@ depend_fw_version: "1.13.0.0000"
 depend_docker_version: "1.7.0.0000"
 permissions: [NETWORK.ACCESS_INTERNET]
 privacy_policy_link:
-  - https://github.com/Starfie1d1272/send-to-myself/blob/main/docs/UGREEN.md#隐私说明
+  - https://stm.starfie1d.top/privacy
 license_agreement_link:
   - https://github.com/Starfie1d1272/send-to-myself/blob/main/LICENSE
 source_code_link:
@@ -52,7 +52,11 @@ i18n:
     name: 发给自己
     description: NAS上的跨设备个人收件箱，收集文字、链接、图片和文件
     author: Starfie1d1272
+    official: https://stm.starfie1d.top/guide
+    help: https://github.com/Starfie1d1272/send-to-myself/issues
   en-US:
     name: SendToMyself
     description: A personal NAS inbox for text, links, images and files across devices
     author: Starfie1d1272
+    official: https://stm.starfie1d.top/guide
+    help: https://github.com/Starfie1d1272/send-to-myself/issues

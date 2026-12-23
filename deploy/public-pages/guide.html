@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>部署指引 · 发给自己 (SendToMyself)</title>
+    <style>
+      :root {
+        --bg: #f8f6f2;
+        --card: #ffffff;
+        --ink: #1f1d1a;
+        --ink-soft: #5c564e;
+        --line: #e6dfd5;
+        --accent: #b85d19;
+        --code-bg: #f2eee8;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161513;
+          --card: #201e1b;
+          --ink: #f2ede6;
+          --ink-soft: #b2aaa0;
+          --line: #332f29;
+          --accent: #e08a47;
+          --code-bg: #2a2723;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", sans-serif;
+        line-height: 1.7;
+        font-size: 15px;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 28px 24px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        line-height: 1.3;
+      }
+      .meta {
+        margin: 0 0 22px;
+        color: var(--ink-soft);
+        font-size: 13px;
+      }
+      h2 {
+        margin: 26px 0 10px;
+        font-size: 17px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      ol,
+      ul {
+        margin: 0 0 12px;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      pre {
+        margin: 10px 0 14px;
+        padding: 14px;
+        overflow-x: auto;
+        border-radius: 10px;
+        background: var(--code-bg);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.55;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--code-bg);
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      pre code {
+        padding: 0;
+        background: transparent;
+        overflow-wrap: normal;
+        word-break: normal;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .callout {
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        margin-bottom: 16px;
+        font-size: 14px;
+        color: var(--ink-soft);
+      }
+      @media (max-width: 600px) {
+        body {
+          padding: 14px 12px 36px;
+        }
+        main {
+          padding: 20px 16px;
+          border-radius: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>「发给自己」服务端部署指引</h1>
+      <p class="meta">SendToMyself · 自托管跨设备信息流 · MIT 开源</p>
+
+      <div class="callout">
+        「发给自己」的所有文字、图片和文件都保存在<strong>你自己的 NAS 或服务器</strong
+        >上。首次使用前，只需花 2 分钟通过 Docker 部署服务端，再把地址和口令填回手机 App 即可连接。
+      </div>
+
+      <h2>方式一：绿联 NAS（UGOS Pro）部署</h2>
+      <ol>
+        <li>
+          在绿联 NAS「文件管理」中新建数据目录，例如
+          <code>/volume1/docker/send-to-myself/data</code>。
+        </li>
+        <li>
+          打开绿联 <strong>Docker → 项目 → 创建</strong>，粘贴下方
+          <code>docker-compose.yml</code> 模板，修改强口令
+          <code>AUTH_PASSWORD</code> 与实际数据目录路径，点击部署即可自动拉取镜像启动。
+        </li>
+        <li>
+          部署完成后，在手机 App 填入 <code>http://你的NAS局域网IP:8787</code>（或配置好反向代理的
+          HTTPS 域名）与刚才设置的口令登录。
+        </li>
+      </ol>
+      <p style="font-size: 13px; color: var(--ink-soft)">
+        注：绿联云 UGOS Pro
+        应用中心一键安装包正在筹备中，上架后本页将第一时间更新为应用中心一键安装入口。
+      </p>
+
+      <h2>方式二：群晖 / 飞牛 / 极空间 / 通用 Linux Docker 部署</h2>
+      <p>
+        在任意支持 Docker Compose 的 NAS 或 Linux 主机上，保存以下
+        <code>docker-compose.yml</code> 并执行 <code>docker compose up -d</code>：
+      </p>
+      <pre><code>services:
+  app:
+    image: ghcr.io/starfie1d1272/send-to-myself:latest
+    container_name: send-to-myself
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      AUTH_PASSWORD: "请替换为你的强口令"
+      SECURE_COOKIE: "false"   # 仅局域网 HTTP 访问设为 false；公网 HTTPS 反代建议设为 true
+    volumes:
+      - ./data:/data</code></pre>
+
+      <h2>连接与远程访问说明</h2>
+      <ul>
+        <li>
+          <strong>局域网直连</strong>：在同局域网下直接填 <code>http://NAS_IP:8787</code>，确保
+          Compose 中 <code>SECURE_COOKIE: "false"</code>。
+        </li>
+        <li>
+          <strong>公网远程访问</strong>：建议通过反向代理（如 Caddy / Nginx /
+          Lucky）绑定域名并启用有效 HTTPS 证书，客户端会严格校验 TLS 证书，不会放行无效证书。
+        </li>
+        <li>
+          <strong>跨设备使用</strong
+          >：除鸿蒙客户端外，同一服务端地址可直接通过手机/电脑浏览器访问，也可在 GitHub Releases
+          下载 Windows / macOS 桌面客户端。
+        </li>
+      </ul>
+
+      <h2>更多文档与下载</h2>
+      <ul>
+        <li>
+          GitHub 源码与完整部署文档：<a
+            href="https://github.com/Starfie1d1272/send-to-myself"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Starfie1d1272/send-to-myself</a
+          >
+        </li>
+        <li>
+          桌面端与历史版本下载：<a
+            href="https://github.com/Starfie1d1272/send-to-myself/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub Releases</a
+          >
+        </li>
+        <li>隐私政策：<a href="/privacy">查看「发给自己」隐私政策</a></li>
+      </ul>
+    </main>
+  </body>
+</html>

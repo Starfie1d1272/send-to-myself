@@ -8,9 +8,16 @@ const ALIAS = 'stm_connection_v1';
 export interface ConnectionSession { version: number; origin: string; deviceToken: string | null; revision: string }
 export interface AuthenticatedConnection { version: number; origin: string; deviceToken: string; revision: string }
 function length(value: string): number { return new util.TextEncoder().encodeInto(value).length; }
+function defaultScheme(authority: string): string {
+  const host = authority.replace(/\/$/, '').replace(/^\[([^\]]+)\](?::\d+)?$/, '$1').replace(/:\d+$/, '').toLowerCase();
+  if (host === 'localhost' || host.endsWith('.local') || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.includes(':')) {
+    return 'http://';
+  }
+  return 'https://';
+}
 export function normalizeOrigin(input: string): string {
   let value = input.trim();
-  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(value)) value = 'http://' + value;
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(value)) value = defaultScheme(value) + value;
   if (!/^https?:\/\/[^/?#]+\/?$/i.test(value)) throw new Error('服务器地址无效');
   const parsed = new url.URL(value);
   if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password ||

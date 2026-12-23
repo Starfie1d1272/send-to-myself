@@ -11,3 +11,4 @@ export const PREFS_NAME_PRIVACY = 'stm_privacy';
 export const PREFS_KEY_PRIVACY_AGREED = 'privacy_agreed';
 
 export const PRIVACY_POLICY_URL = 'https://stm.starfie1d.top/privacy';
+export const DEPLOY_GUIDE_URL = 'https://stm.starfie1d.top/guide';
