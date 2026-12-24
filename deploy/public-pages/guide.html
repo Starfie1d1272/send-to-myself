@@ -185,14 +185,35 @@
       <p>
         用浏览器打开地址，输入应用口令，发送一句话和一张图片。在另一台设备的浏览器或客户端填入同一地址和口令，能看到消息、打开图片就完成了。
       </p>
-      <h2>在外面也能用</h2>
+      <h2 id="remote">出门后怎么用</h2>
+      <ol>
+        <li>
+          <strong>自己的设备，优先私有组网。</strong>确认 NAS
+          和手机都有适用的组网软件，加入同一私网。用 Tailscale Serve 可以拿到仅组内可用的 HTTPS
+          地址。使用 EasyTier 等工具时先确认链路加密。请按实际 HarmonyOS 版本核对软件支持。
+        </li>
+        <li>
+          <strong>已有 NAS 远程入口。</strong>例如用浏览器通过 UGREENlink（UGLink）登录 NAS
+          桌面，试着打开「发给自己」图标。能否转发应用取决于系统和安装方式，尚未完成真机验证。
+        </li>
+        <li>
+          <strong>想直接打开网址。</strong>用反向代理把带有效证书的 HTTPS 域名转到应用端口。没有公网
+          IP 也可以用隧道，或通过私网连接云服务器转发。
+        </li>
+      </ol>
       <p>
-        局域网 HTTP 不加密，只在可信网络使用，Compose 保持
-        <code>SECURE_COOKIE: "false"</code>。远程访问需要可达的 HTTPS
-        地址和有效证书。配置好反向代理后，在原项目把 <code>SECURE_COOKIE</code> 设为
-        <code>"true"</code> 并重新部署。用手机流量测试新地址。<a
+        桌面和鸿蒙客户端请填直达应用的根地址，例如
+        <code>https://inbox.example.com</code>。需要先登录 NAS 的链接留给浏览器使用。
+      </p>
+      <p>
+        组网隧道只加密它覆盖的链路，HTTP 本身仍是明文。自建 Compose 统一用 HTTPS 后，在原项目把
+        <code>SECURE_COOKIE</code> 改为 <code>"true"</code> 并重新部署。绿联应用中心版固定为
+        <code>"false"</code>，安装时无需设置。
+      </p>
+      <p>
+        关掉手机 Wi-Fi，保留需要的组网连接，试一次登录、刷新、实时收消息和文件传输。<a
           href="https://github.com/Starfie1d1272/send-to-myself/blob/main/docs/DEPLOY.md#远程访问"
-          >查看 HTTPS 设置</a
+          >查看组网步骤和反向代理示例</a
         >
       </p>
       <h2 id="backup">升级、迁移或卸载前</h2>
@@ -238,12 +259,48 @@
             and send a photo. Open the same address on another device and check the photo.
           </li>
         </ol>
+        <h2>Access away from home</h2>
+        <ol>
+          <li>
+            <strong>Personal devices.</strong> Start with a private network. Check device support,
+            especially for your HarmonyOS version, then join the NAS and phone to the same network.
+            Tailscale Serve provides a private HTTPS URL. With tools such as EasyTier, check that
+            the connection is encrypted.
+          </li>
+          <li>
+            <strong>NAS remote access.</strong> Sign in to your NAS desktop in a browser using a
+            service such as UGREENlink (UGLink) and try the app icon. Forwarding depends on the
+            system and installation method and has not been verified on hardware.
+          </li>
+          <li>
+            <strong>Direct URL.</strong> Use a reverse proxy with a valid HTTPS certificate to
+            forward a dedicated domain to the app port. Without a public IP, use a tunnel or a VPS
+            connected to the NAS over a private network.
+          </li>
+        </ol>
         <p>
-          Use HTTP only on a trusted network. For remote access, configure a reachable HTTPS reverse
-          proxy with a valid certificate, then set <code>SECURE_COOKIE</code> to
-          <code>"true"</code> and redeploy. Before upgrading, moving or uninstalling, save the
-          version and configuration, stop the app and copy the entire data folder. Verify the backup
-          with the same version. Only one instance should write to a folder at a time.
+          For desktop and HarmonyOS clients, enter the app’s root URL, such as
+          <code>https://inbox.example.com</code>. Use a browser for links that require a separate
+          NAS sign-in.
+        </p>
+        <p>
+          An encrypted tunnel protects only the part it covers. HTTP itself is unencrypted. Once all
+          devices use HTTPS, set <code>SECURE_COOKIE</code> to <code>"true"</code> in your own
+          Compose project and redeploy. The UGREEN App Center package fixes this at
+          <code>"false"</code> with no setup option.
+        </p>
+        <p>
+          Test sign-in, refresh, live messages and file transfers over mobile data with your private
+          network connected if needed.
+          <a
+            href="https://github.com/Starfie1d1272/send-to-myself/blob/main/docs/DEPLOY.md#远程访问"
+            >Network and proxy examples (Chinese)</a
+          >
+        </p>
+        <p>
+          Before upgrading, moving or uninstalling, save the version and configuration, stop the app
+          and copy the entire data folder. Verify the backup with the same version. Only one
+          instance should write to a folder at a time.
         </p>
       </section>
     </main>
