@@ -52,11 +52,11 @@ i18n:
     name: 发给自己
     description: NAS上的跨设备个人收件箱，收集文字、链接、图片和文件
     author: Starfie1d1272
-    official: https://stm.starfie1d.top/guide
-    help: https://github.com/Starfie1d1272/send-to-myself/issues
+    official: https://github.com/Starfie1d1272/send-to-myself
+    help: https://stm.starfie1d.top/guide
   en-US:
     name: SendToMyself
     description: A personal NAS inbox for text, links, images and files across devices
     author: Starfie1d1272
-    official: https://stm.starfie1d.top/guide
-    help: https://github.com/Starfie1d1272/send-to-myself/issues
+    official: https://github.com/Starfie1d1272/send-to-myself
+    help: https://stm.starfie1d.top/guide
