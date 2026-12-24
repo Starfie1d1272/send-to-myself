@@ -57,7 +57,7 @@ docker compose -p sendtomyself -f docker-compose.yml up -d
 | --- | --- |
 | 部署时提示路径不存在 | 用 NAS 的目录选择器核对 `source`。模板要求目录事先存在，避免路径写错后自动建出空目录。 |
 | 浏览器打不开 | 看 `app` 是否运行，检查启动日志、NAS 地址和端口。手机先连家里的 Wi-Fi。 |
-| 输入正确口令后刷新又要登录 | 用 HTTP 时保持 `SECURE_COOKIE: "false"`，改用 HTTPS 后设为 `"true"`，在原项目重新部署。 |
+| 输入正确口令后刷新又要登录 | 核对访问地址和[对应安装方式的 Cookie 设置](#切换地址后怎么确认)。 |
 | 多次输错后暂时无法登录 | 等待限制解除，再检查口令中的 `$`。失败次数按实际连接地址计算，反向代理后的设备可能共享限制。 |
 | 换设备后消息要刷新才出现 | 刷新确认内容已保存，使用反向代理时检查[实时连接设置](#nginx-与-sse)。 |
 | 更改配置后收件箱空了 | 暂停写入并停止错误项目，保留两个目录。按[升级与迁移](#升级与迁移)找回原来的 `/data` 映射。 |
@@ -97,7 +97,50 @@ docker compose -p sendtomyself -f docker-compose.yml up -d
 
 ## 远程访问
 
-优先使用 NAS 已有反向代理：将 HTTPS 域名代理到已有 app 的宿主端口（例如 `http://127.0.0.1:8787`，端口以实际配置为准）。在**同一个基础项目**把 `SECURE_COOKIE` 改为 `"true"` 并重新部署。浏览器和原生客户端改用已验证可达的 HTTPS 地址；不能保证原 HTTP 地址同时保持浏览器会话。局域网 IP 不会因为把 `http` 改成 `https` 就在外网可达。
+先在家里确认能登录并收发图片。出门用哪种地址，取决于你用什么设备、能否安装组网软件。
+
+| 想怎么用 | 推荐路线 | 在外面打开什么 |
+| --- | --- | --- |
+| 只给自己的设备用，能安装组网软件 | [私有组网](#私有组网) | 组网内的 HTTPS 地址 |
+| 已经能远程登录 NAS，偶尔用浏览器查看 | [NAS 自带入口](#nas-自带入口) | NAS 桌面里的应用图标（如有） |
+| 希望直接填一个网址，不安装组网软件 | [独立域名和反向代理](#独立域名和反向代理) | 例如 `https://inbox.example.com` |
+
+**桌面和鸿蒙客户端**都接受 HTTP 和 HTTPS 根地址。远程连接推荐明确写上 `https://`，有自定义端口也一起填。地址应直接打开「发给自己」，HTTPS 证书须受设备信任。去掉 `/guide`、`/api` 等路径。若先跳到 NAS 或第三方登录页，请用浏览器，或为客户端准备直达服务的地址。
+
+### 私有组网
+
+优先推荐个人使用。以 [Tailscale Serve](https://tailscale.com/docs/reference/examples/serve) 为例，家里无需公网 IP。先确认 NAS 和随身设备都有适用的组网客户端，尤其要核对具体 HarmonyOS 版本。
+
+1. 在 NAS 和随身设备上[安装 Tailscale](https://tailscale.com/download)，加入同一私有网络（tailnet），确认访问规则允许两台设备通信。
+2. 在 NAS 上确认 `http://127.0.0.1:8787` 可以访问应用。以下示例假设 Tailscale 直接运行在 NAS 主机上，且 Serve 尚未占用该 HTTPS 入口。若用容器运行 Tailscale，容器内的本机地址通常指向容器自己，请参考[容器组网示例](https://tailscale.com/docs/solutions/host-private-server-docker)。
+3. 在 NAS 终端先运行第一条命令查看现有配置，确认没有冲突再运行第二条。把 `8787` 换成实际宿主端口，绿联应用中心版用 `18787`。如果首次运行只显示授权链接，请按提示启用 HTTPS 和 Serve，再运行第二条命令。复制输出的完整 `https://…ts.net` 地址。
+
+   ```bash
+   tailscale serve status
+   tailscale serve --bg 8787
+   ```
+
+4. 在随身设备保持 Tailscale 连接，打开刚才的地址。Serve 只向组内获准设备提供访问。Funnel 会向公网开放，自用无需开启。检查 NAS 原有的端口转发和访问权限，Serve 不会替你关闭其他入口。
+
+也可以按 [EasyTier 快速组网](https://www.easytier.cn/guide/network/quick-networking.html)连接设备。用浏览器访问 `http://组网IP:宿主端口` 前，确认组网链路已加密且仅可信设备可访问。隧道只保护它覆盖的那段连接，HTTP 本身仍是明文，浏览器也不会通过普通 HTTP 发送标记为 Secure 的会话 Cookie。
+
+### NAS 自带入口
+
+以绿联为例，按[官方说明](https://ai.ugreen.com/blogs/how-to/ugreen-nas-remote-access)在「控制面板 → 设备连接 → 远程访问」启用 UGREENlink（UGLink），用浏览器远程登录 NAS 桌面。如果能看到「发给自己」图标，打开后试一次登录、刷新、实时收消息和附件下载。不同系统版本和安装方式的应用代理能力有差异，此入口尚未完成真机验证。若只有 NAS 管理页、跳回内网 IP 或需要反复登录，改用私有组网或独立域名。
+
+### 独立域名和反向代理
+
+1. 准备一个专用域名，例如 `inbox.example.com`。有公网入口时把域名解析到入口，在 NAS 反向代理中为它配置有效的 HTTPS 证书，外部请求只转给代理。保留应用强口令，避免把应用的 HTTP 端口或 NAS 管理页面直接暴露到公网。
+2. 在代理里新建规则。来源填 `https://inbox.example.com`（443），目标填 `http://127.0.0.1:8787`（代理与应用同一主机时）。分开运行时改用代理可达的 NAS 私网地址和实际端口。转发整个站点，包括 `/api`。没有内置代理时，按下方 [Caddy](#caddy-叠加配置) 或 [Nginx](#nginx-与-sse) 示例配置。
+3. **家里没有公网 IP**，可以用[命名 Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/)把域名指向上述目标，或让 NAS 与云服务器（VPS）私有组网，在 VPS 上配置 HTTPS 反代，目标填 NAS 的组网地址和端口。发布公网域名后，外部访客也能到达登录入口。
+
+使用 Cloudflare 代理时，Free 和 Pro 的[单次请求上限](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/4xx-client-error/error-413/)通常为 100 MB，站点还可调低。应用默认一批附件最多 100 MiB，另有表单开销，遇到 413 请分批发送。实时更新依赖 `/api/realtime` 的 SSE 长连接，代理应保留 [`text/event-stream` 响应头](https://developers.cloudflare.com/cloudflare-one/troubleshooting/tunnel/)并关闭缓冲与缓存。[临时 Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 不支持 SSE。
+
+### 切换地址后怎么确认
+
+- **自己建的 Compose 项目**：先确认 HTTPS 可达，统一改用 HTTPS 时将原项目的 `app.environment.SECURE_COOKIE` 设为 `"true"` 并重新部署。继续用可信私网 HTTP 的项目保持 `"false"`。该开关只控制会话 Cookie，证书和加密由 HTTPS 入口提供。
+- **绿联应用中心版**：当前安装包固定为 `"false"`，安装界面只提供数据目录和口令。外层 HTTPS 仍可加密连接，但应用不会因此自动设置 Secure 标记。请保留安装包原配置，优先限制私网访问。
+- **用手机流量验证**：关闭 Wi-Fi，组网用户保持组网连接。登录后刷新一次，电脑发一条消息，看手机能否自动收到，再上传、下载一份常用大小的文件。只有刷新才看到消息时，检查每一层代理的 SSE 缓冲与超时。
 
 ### Caddy 叠加配置
 
