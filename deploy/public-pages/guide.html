@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>部署指引 · 发给自己 (SendToMyself)</title>
+    <title>部署指南 · 发给自己 (SendToMyself)</title>
     <style>
       :root {
         --bg: #f8f6f2;
@@ -131,90 +131,121 @@
   </head>
   <body>
     <main>
-      <h1>「发给自己」服务端部署指引</h1>
-      <p class="meta">SendToMyself · 自托管跨设备信息流 · MIT 开源</p>
-
+      <h1>「发给自己」部署指南</h1>
+      <a style="float: right" href="#english" lang="en">English</a>
+      <p class="meta">SendToMyself · 在 NAS 上安装一次，手机和电脑共用一个收件箱。</p>
       <div class="callout">
-        「发给自己」的所有文字、图片和文件都保存在<strong>你自己的 NAS 或服务器</strong
-        >上。首次使用前，只需花 2 分钟通过 Docker 部署服务端，再把地址和口令填回手机 App 即可连接。
+        已经有地址和口令？直接<a href="#connect">连接设备</a>。换 NAS 或重新安装？先<a
+          href="#backup"
+          >备份数据</a
+        >。
       </div>
-
-      <h2>方式一：绿联 NAS（UGOS Pro）部署</h2>
+      <h2 id="ugreen">绿联 NAS</h2>
+      <p>
+        如果应用中心提供「发给自己」，安装时选择已建好的独立空目录，确保应用可以读写，再设置 12–128
+        位登录口令。安装后打开应用图标，或在局域网访问
+        <code>http://NAS_IP:18787</code>。端口被占用时请先解决冲突。
+      </p>
+      <p>也可以打开「Docker → 项目 → 创建」，按下方步骤安装。选择一种方式即可。</p>
+      <h2>用 Docker 安装到 NAS 或 Linux</h2>
       <ol>
         <li>
-          在绿联 NAS「文件管理」中新建数据目录，例如
-          <code>/volume1/docker/send-to-myself/data</code>。
+          新建专用的空数据目录，在 Docker 的目录选择器中记下真实绝对路径，例如
+          <code>/volume1/docker/sendtomyself/data</code>。
         </li>
         <li>
-          打开绿联 <strong>Docker → 项目 → 创建</strong>，粘贴下方
-          <code>docker-compose.yml</code> 模板，修改强口令
-          <code>AUTH_PASSWORD</code> 与实际数据目录路径，点击部署即可自动拉取镜像启动。
+          新建 Compose 项目，复制<a
+            href="https://github.com/Starfie1d1272/send-to-myself/blob/main/deploy/docker-compose.yml"
+            >安装模板</a
+          >全文，粘贴到编辑器。
         </li>
         <li>
-          部署完成后，在手机 App 填入 <code>http://你的NAS局域网IP:8787</code>（或配置好反向代理的
-          HTTPS 域名）与刚才设置的口令登录。
+          把 <code>AUTH_PASSWORD</code> 换成自己的强口令，口令里的每个 <code>$</code> 写作
+          <code>$$</code>。把 <code>source</code> 换成第一步的路径，保留
+          <code>target: /data</code>。
+        </li>
+        <li>
+          点击部署，等 <code>app</code> 开始运行。用终端时，将修改后的文件保存为
+          <code>docker-compose.yml</code>，在同一目录执行
+          <code>docker compose -p sendtomyself -f docker-compose.yml up -d</code>。
         </li>
       </ol>
-      <p style="font-size: 13px; color: var(--ink-soft)">
-        注：绿联云 UGOS Pro
-        应用中心一键安装包正在筹备中，上架后本页将第一时间更新为应用中心一键安装入口。
-      </p>
-
-      <h2>方式二：群晖 / 飞牛 / 极空间 / 通用 Linux Docker 部署</h2>
+      <h2 id="connect">连接设备</h2>
       <p>
-        在任意支持 Docker Compose 的 NAS 或 Linux 主机上，保存以下
-        <code>docker-compose.yml</code> 并执行 <code>docker compose up -d</code>：
+        手机和 NAS 连到同一局域网。假设 NAS 的 IP 为 <code>192.168.1.20</code>，请替换为你自己的
+        IP。
       </p>
-      <pre><code>services:
-  app:
-    image: ghcr.io/starfie1d1272/send-to-myself:latest
-    container_name: send-to-myself
-    restart: unless-stopped
-    ports:
-      - "8787:8787"
-    environment:
-      AUTH_PASSWORD: "请替换为你的强口令"
-      SECURE_COOKIE: "false"   # 仅局域网 HTTP 访问设为 false；公网 HTTPS 反代建议设为 true
-    volumes:
-      - ./data:/data</code></pre>
-
-      <h2>连接与远程访问说明</h2>
       <ul>
         <li>
-          <strong>局域网直连</strong>：在同局域网下直接填 <code>http://NAS_IP:8787</code>，确保
-          Compose 中 <code>SECURE_COOKIE: "false"</code>。
+          Docker 项目默认打开
+          <code>http://192.168.1.20:8787</code>。如果改过端口，用映射左侧的数字。
         </li>
-        <li>
-          <strong>公网远程访问</strong>：建议通过反向代理（如 Caddy / Nginx /
-          Lucky）绑定域名并启用有效 HTTPS 证书，客户端会严格校验 TLS 证书，不会放行无效证书。
-        </li>
-        <li>
-          <strong>跨设备使用</strong
-          >：除鸿蒙客户端外，同一服务端地址可直接通过手机/电脑浏览器访问，也可在 GitHub Releases
-          下载 Windows / macOS 桌面客户端。
-        </li>
+        <li>绿联应用中心版打开 <code>http://192.168.1.20:18787</code>。</li>
       </ul>
-
-      <h2>更多文档与下载</h2>
-      <ul>
-        <li>
-          GitHub 源码与完整部署文档：<a
-            href="https://github.com/Starfie1d1272/send-to-myself"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Starfie1d1272/send-to-myself</a
-          >
-        </li>
-        <li>
-          桌面端与历史版本下载：<a
-            href="https://github.com/Starfie1d1272/send-to-myself/releases"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub Releases</a
-          >
-        </li>
-        <li>隐私政策：<a href="/privacy">查看「发给自己」隐私政策</a></li>
-      </ul>
+      <p>
+        用浏览器打开地址，输入应用口令，发送一句话和一张图片。在另一台设备的浏览器或客户端填入同一地址和口令，能看到消息、打开图片就完成了。
+      </p>
+      <h2>在外面也能用</h2>
+      <p>
+        局域网 HTTP 不加密，只在可信网络使用，Compose 保持
+        <code>SECURE_COOKIE: "false"</code>。远程访问需要可达的 HTTPS
+        地址和有效证书。配置好反向代理后，在原项目把 <code>SECURE_COOKIE</code> 设为
+        <code>"true"</code> 并重新部署。用手机流量测试新地址。<a
+          href="https://github.com/Starfie1d1272/send-to-myself/blob/main/docs/DEPLOY.md#远程访问"
+          >查看 HTTPS 设置</a
+        >
+      </p>
+      <h2 id="backup">升级、迁移或卸载前</h2>
+      <p>
+        记下版本和目录，保存配置，停止应用后复制完整数据目录到另一处。恢复时使用备份对应的版本，保留当前目录，单独验证旧消息和附件。迁移时只运行一个写入该目录的服务。卸载前请核实备份可用，绿联卸载后是否保留目录尚未确认。
+      </p>
+      <p>
+        <a
+          href="https://github.com/Starfie1d1272/send-to-myself/blob/main/docs/DEPLOY.md#备份与恢复"
+          >备份与恢复步骤</a
+        >
+        ·
+        <a href="https://github.com/Starfie1d1272/send-to-myself/blob/main/docs/DEPLOY.md#常见问题"
+          >常见问题</a
+        >
+        · <a href="https://github.com/Starfie1d1272/send-to-myself/releases">下载客户端</a> ·
+        <a href="/privacy">隐私政策</a>
+      </p>
+      <section id="english" lang="en">
+        <h2>English · Set up and connect</h2>
+        <p>
+          Install once on your NAS. If you already have a server address and password, go straight
+          to step 3.
+        </p>
+        <ol>
+          <li>
+            Create an empty folder the app can read and write. If SendToMyself is available in
+            UGREEN App Center, select that folder, set a 12–128 character password and skip to step
+            3.
+          </li>
+          <li>
+            For Docker, create a Compose project and paste the
+            <a
+              href="https://github.com/Starfie1d1272/send-to-myself/blob/main/deploy/docker-compose.yml"
+              >template</a
+            >. Set <code>source</code> to the folder’s absolute path and
+            <code>AUTH_PASSWORD</code> to a strong password. Write each <code>$</code> as
+            <code>$$</code> in Compose. Deploy and wait for <code>app</code> to start.
+          </li>
+          <li>
+            On the same network, open <code>http://NAS_IP:8787</code> in a browser with your NAS IP
+            and host port. Use port <code>18787</code> for the UGREEN App Center package. Sign in
+            and send a photo. Open the same address on another device and check the photo.
+          </li>
+        </ol>
+        <p>
+          Use HTTP only on a trusted network. For remote access, configure a reachable HTTPS reverse
+          proxy with a valid certificate, then set <code>SECURE_COOKIE</code> to
+          <code>"true"</code> and redeploy. Before upgrading, moving or uninstalling, save the
+          version and configuration, stop the app and copy the entire data folder. Verify the backup
+          with the same version. Only one instance should write to a folder at a time.
+        </p>
+      </section>
     </main>
   </body>
 </html>
